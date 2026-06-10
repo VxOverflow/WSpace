@@ -1,0 +1,466 @@
+# Documentation du projet : Espace Étudiant Sécurisé
+
+## Présentation générale
+
+L'application "Espace Étudiant Sécurisé" est une plateforme web développée en PHP et MySQL permettant à des étudiants de créer un compte, se connecter, gérer leur profil et publier du contenu.
+
+Le projet utilise :
+
+* HTML pour la structure des pages
+* CSS pour la mise en forme
+* PHP pour le traitement des données
+* MySQL pour le stockage des informations
+* PDO pour communiquer avec la base de données
+* Les sessions PHP pour gérer les utilisateurs connectés
+
+L'objectif principal est de mettre en pratique les notions vues en cours tout en respectant les bonnes pratiques de sécurité.
+
+---
+
+# Structure de la base de données
+
+## Table etudiants
+
+Cette table stocke les informations des utilisateurs.
+
+Champs :
+
+* id : identifiant unique
+* nom : nom de l'étudiant
+* prenom : prénom de l'étudiant
+* email : adresse email unique
+* mot_de_passe : mot de passe hashé
+* date_creation : date de création du compte
+
+Chaque étudiant possède un identifiant unique utilisé dans toute l'application.
+
+---
+
+## Table publications
+
+Cette table stocke les publications créées par les étudiants.
+
+Champs :
+
+* id : identifiant de la publication
+* etudiant_id : identifiant du propriétaire
+* titre : titre de la publication
+* contenu : contenu de la publication
+* date_creation : date de publication
+
+La colonne etudiant_id crée une relation entre une publication et son auteur.
+
+Un étudiant peut posséder plusieurs publications.
+
+---
+
+# Connexion à la base de données
+
+Le fichier :
+
+config/connexion.php
+
+contient le code permettant de se connecter à MySQL grâce à PDO.
+
+Le principe est :
+
+1. Créer une connexion PDO.
+2. Définir le mode erreur PDO.
+3. Réutiliser cette connexion dans toutes les pages du projet.
+
+Toutes les pages qui manipulent la base de données commencent donc par :
+
+include "../config/connexion.php";
+
+---
+
+# Système d'inscription
+
+Fichier :
+
+auth/inscription.php
+
+Cette page permet à un nouvel étudiant de créer son compte.
+
+Étapes :
+
+1. L'utilisateur remplit :
+
+   * nom
+   * prénom
+   * email
+   * mot de passe
+   * confirmation du mot de passe
+
+2. Le système vérifie que tous les champs sont remplis.
+
+3. Le système vérifie que l'adresse email n'existe pas déjà dans la base.
+
+4. Le système vérifie que les deux mots de passe sont identiques.
+
+5. Le mot de passe est sécurisé grâce à :
+
+password_hash()
+
+Le mot de passe n'est jamais enregistré en clair dans la base.
+
+6. Les informations sont enregistrées dans la table etudiants.
+
+7. L'utilisateur est redirigé vers la page de connexion.
+
+---
+
+# Système de connexion
+
+Fichier :
+
+auth/connexion.php
+
+Cette page permet à un utilisateur existant de se connecter.
+
+Étapes :
+
+1. L'utilisateur saisit :
+
+   * email
+   * mot de passe
+
+2. Le système recherche l'utilisateur dans la base.
+
+3. Si l'utilisateur existe :
+
+password_verify()
+
+compare le mot de passe saisi avec le mot de passe hashé enregistré.
+
+4. Si la vérification réussit :
+
+Une session est créée.
+
+Exemple :
+
+$_SESSION["auth"] = 1;
+
+$_SESSION["user"] = $user;
+
+5. L'utilisateur est redirigé vers le tableau de bord.
+
+---
+
+# Gestion des sessions
+
+Les sessions permettent de conserver les informations de l'utilisateur après la connexion.
+
+La session contient :
+
+$_SESSION["auth"]
+
+qui indique que l'utilisateur est connecté.
+
+et :
+
+$_SESSION["user"]
+
+qui contient toutes les informations de l'étudiant :
+
+* id
+* nom
+* prénom
+* email
+* mot_de_passe
+* date_creation
+
+Ainsi, il n'est pas nécessaire d'interroger la base à chaque fois pour connaître l'utilisateur connecté.
+
+---
+
+# Tableau de bord
+
+Fichier :
+
+dashboard/index.php
+
+Cette page est la page principale après connexion.
+
+Elle affiche :
+
+* un message de bienvenue
+* les informations de l'utilisateur connecté
+* les liens vers les différentes fonctionnalités
+
+L'utilisateur peut ensuite :
+
+* modifier son profil
+* changer son mot de passe
+* créer une publication
+* consulter les publications
+* supprimer son compte
+* se déconnecter
+
+---
+
+# Modification du profil
+
+Fichier :
+
+profil/modifier.php
+
+Cette page permet à l'utilisateur de modifier :
+
+* son nom
+* son prénom
+* son email
+
+Le profil est affiché dans un tableau.
+
+Chaque ligne contient :
+
+* le nom du champ
+* sa valeur actuelle
+* une icône de modification
+
+Lorsque l'utilisateur clique sur le crayon :
+
+un formulaire apparaît directement dans la même page.
+
+Après validation :
+
+une requête UPDATE modifie les informations dans la base.
+
+Les nouvelles valeurs sont également mises à jour dans :
+
+$_SESSION["user"]
+
+afin que les modifications soient immédiatement visibles.
+
+---
+
+# Modification du mot de passe
+
+Fichier :
+
+profil/changer_mdp.php
+
+Cette page permet de modifier le mot de passe.
+
+Étapes :
+
+1. L'utilisateur saisit :
+
+   * ancien mot de passe
+   * nouveau mot de passe
+   * confirmation
+
+2. Le système vérifie l'ancien mot de passe grâce à :
+
+password_verify()
+
+3. Le système vérifie que les deux nouveaux mots de passe correspondent.
+
+4. Le nouveau mot de passe est hashé avec :
+
+password_hash()
+
+5. La base de données est mise à jour.
+
+---
+
+# Suppression du compte
+
+Fichier :
+
+profil/supprimer_compte.php
+
+Cette page permet à l'utilisateur de supprimer son compte.
+
+Mesures de sécurité :
+
+* demande du mot de passe
+* confirmation JavaScript
+
+Le système :
+
+1. Vérifie le mot de passe.
+2. Supprime l'utilisateur.
+3. Détruit la session.
+4. Redirige vers la page de connexion.
+
+Si la base possède une clé étrangère avec ON DELETE CASCADE :
+
+les publications de l'étudiant sont supprimées automatiquement.
+
+---
+
+# Création d'une publication
+
+Fichier :
+
+publications/creer.php
+
+L'utilisateur connecté peut créer une publication.
+
+Champs :
+
+* titre
+* contenu
+
+Lors de l'enregistrement :
+
+l'identifiant de l'utilisateur connecté est ajouté automatiquement grâce à :
+
+$_SESSION["user"]["id"]
+
+Ainsi chaque publication possède un propriétaire.
+
+---
+
+# Liste des publications
+
+Fichier :
+
+publications/liste.php
+
+Cette page affiche toutes les publications.
+
+Une jointure SQL permet de récupérer :
+
+* le titre
+* le contenu
+* l'auteur
+
+Les informations sont affichées avec :
+
+htmlentities()
+
+pour éviter les attaques XSS.
+
+---
+
+# Modification d'une publication
+
+Fichier :
+
+publications/modifier.php
+
+Cette page permet de modifier une publication.
+
+Avant toute modification :
+
+le système vérifie que la publication appartient bien à l'utilisateur connecté.
+
+La requête utilise :
+
+WHERE id = :id
+AND etudiant_id = :etudiant_id
+
+Ainsi un étudiant ne peut jamais modifier la publication d'un autre étudiant.
+
+---
+
+# Suppression d'une publication
+
+Fichier :
+
+publications/supprimer.php
+
+Le fonctionnement est similaire à la modification.
+
+Le système vérifie :
+
+* l'identifiant de la publication
+* son propriétaire
+
+Si la publication appartient à l'utilisateur :
+
+elle est supprimée.
+
+Sinon :
+
+l'accès est refusé.
+
+---
+
+# Déconnexion
+
+Fichier :
+
+auth/deconnexion.php
+
+Cette page détruit complètement la session.
+
+Instructions utilisées :
+
+session_unset();
+
+session_destroy();
+
+L'utilisateur est ensuite redirigé vers la page de connexion.
+
+---
+
+# Sécurité mise en place
+
+Le projet respecte plusieurs règles de sécurité.
+
+## Protection des mots de passe
+
+password_hash()
+
+password_verify()
+
+---
+
+## Protection contre les injections SQL
+
+Toutes les requêtes utilisent :
+
+prepare()
+
+execute()
+
+Aucune concaténation SQL directe n'est utilisée.
+
+---
+
+## Protection contre le XSS
+
+Toutes les données affichées utilisent :
+
+htmlentities()
+
+---
+
+## Contrôle des ressources
+
+Un étudiant ne peut modifier ou supprimer que :
+
+* son propre compte
+* ses propres publications
+
+---
+
+## Validation des formulaires
+
+Les formulaires vérifient :
+
+* la présence des champs
+* les champs vides
+* l'unicité de l'email
+* la correspondance des mots de passe
+
+---
+
+# Conclusion
+
+Cette application met en œuvre les principaux concepts du développement web en PHP :
+
+* authentification
+* gestion des sessions
+* CRUD complet
+* PDO
+* requêtes préparées
+* sécurité des mots de passe
+* protection des données utilisateurs
+* gestion des erreurs
+
+Le projet répond à l'ensemble des fonctionnalités demandées dans le sujet tout en respectant les bonnes pratiques de développement et de sécurité.
