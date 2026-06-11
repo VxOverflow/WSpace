@@ -15,7 +15,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     ) {
 
         $error = "Veuillez remplir tous les champs";
-
     } else {
 
         $ancien_password = $_POST["ancien_password"];
@@ -38,7 +37,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         if (!$user) {
 
             $error = "Utilisateur introuvable";
-
         } else {
 
             if (
@@ -49,7 +47,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             ) {
 
                 $error = "Ancien mot de passe incorrect";
-
             } else {
 
                 if (
@@ -58,15 +55,14 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 ) {
 
                     $error =
-                    "Les nouveaux mots de passe ne correspondent pas";
-
+                        "Les nouveaux mots de passe ne correspondent pas";
                 } else {
 
                     $password =
-                    password_hash(
-                        $nouveau_password,
-                        PASSWORD_DEFAULT
-                    );
+                        password_hash(
+                            $nouveau_password,
+                            PASSWORD_DEFAULT
+                        );
 
                     $req = $bdd->prepare(
                         "UPDATE etudiants
@@ -82,13 +78,11 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                     if ($res) {
 
                         $succes =
-                        "Mot de passe modifié avec succès";
-
+                            "Mot de passe modifié avec succès";
                     } else {
 
                         $error =
-                        "Erreur lors de la modification";
-
+                            "Erreur lors de la modification";
                     }
                 }
             }
@@ -108,59 +102,48 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 </head>
 
 <body>
-<header>
-    <?php include "../includes/header.php"; ?>
-</header>
+    <header>
+        <?php include "../includes/header.php"; ?>
+    </header>
 
-<h1>Changer mon mot de passe</h1>
+    <h1>Changer mon mot de passe</h1>
 
-<?php if(!empty($error)): ?>
+    <?php if (!empty($error)): ?>
     <p style="color:red">
         <?php echo $error; ?>
     </p>
-<?php endif; ?>
+    <?php endif; ?>
 
-<?php if(!empty($succes)): ?>
+    <?php if (!empty($succes)): ?>
     <p style="color:green">
         <?php echo $succes; ?>
     </p>
-<?php endif; ?>
+    <?php endif; ?>
 
-<form action="" method="post">
+    <form action="" method="post">
 
-    <label>Ancien mot de passe</label>
-    <input
-        type="password"
-        name="ancien_password"
-        required
-    >
-    <br><br>
+        <label>Ancien mot de passe</label>
+        <input type="password" name="ancien_password" required>
+        <br><br>
 
-    <label>Nouveau mot de passe</label>
-    <input
-        type="password"
-        name="nouveau_password"
-        required
-    >
-    <br><br>
+        <label>Nouveau mot de passe</label>
+        <input type="password" name="nouveau_password" required>
+        <br><br>
 
-    <label>Confirmer le nouveau mot de passe</label>
-    <input
-        type="password"
-        name="confirm_password"
-        required
-    >
-    <br><br>
+        <label>Confirmer le nouveau mot de passe</label>
+        <input type="password" name="confirm_password" required>
+        <br><br>
 
-    <button type="submit">
-        Modifier
-    </button>
+        <button type="submit">
+            Modifier
+        </button>
 
-</form>
-<a href="../dashboard/index.php" class="menu">Retour au profil</a>
+    </form>
+    <a href="../dashboard/index.php" class="menu">Retour au profil</a>
 
-<footer>
-    <?php include "../includes/footer.php"; ?>
-</footer>
+    <footer>
+        <?php include "../includes/footer.php"; ?>
+    </footer>
 </body>
+
 </html>

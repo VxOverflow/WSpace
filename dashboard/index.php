@@ -7,20 +7,22 @@ if (!isset($_SESSION["auth"]) || $_SESSION["auth"] !== true) {
 ?>
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Document</title>
     <link rel="stylesheet" href="../assets/css/style.css">
 </head>
+
 <body>
     <header>
-       <?php include "../includes/header.php"; ?>
+        <?php include "../includes/header.php"; ?>
     </header>
-        
+
     <div id="header">
         <h1>Tableau de bord</h1>
-    <p>Bienvenue sur votre tableau de bord, <?php echo $_SESSION["user"]["prenom"]; ?> !</p>
+        <p>Bienvenue sur votre tableau de bord, <?php echo $_SESSION["user"]["prenom"]; ?> !</p>
     </div>
     <br><br>
     <div id="infos">
@@ -59,4 +61,5 @@ if (!isset($_SESSION["auth"]) || $_SESSION["auth"] !== true) {
         <?php include "../includes/footer.php"; ?>
     </footer>
 </body>
+
 </html>

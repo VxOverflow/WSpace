@@ -32,40 +32,40 @@ $publications = $req->fetchAll();
 </head>
 
 <body>
-<header>
-    <?php include "../includes/header.php"; ?>
-</header>
-<h1>Publications</h1>
+    <header>
+        <?php include "../includes/header.php"; ?>
+    </header>
+    <h1>Publications</h1>
 
-<?php foreach($publications as $publication): ?>
+    <?php foreach ($publications as $publication): ?>
 
-<div style="border:1px solid black; padding:15px; margin-bottom:15px;">
+    <div style="border:1px solid black; padding:15px; margin-bottom:15px;">
 
-    <h2>
-        <?php echo htmlentities($publication["titre"]); ?>
-    </h2>
+        <h2>
+            <?php echo htmlentities($publication["titre"]); ?>
+        </h2>
 
-    <p>
-        <?php echo nl2br(
-            htmlentities($publication["contenu"])
-        ); ?>
-    </p>
+        <p>
+            <?php echo nl2br(
+                    htmlentities($publication["contenu"])
+                ); ?>
+        </p>
 
-    <small>
-        Publié par
-        <?php echo htmlentities($publication["prenom"]); ?>
-        <?php echo htmlentities($publication["nom"]); ?>
-    </small>
+        <small>
+            Publié par
+            <?php echo htmlentities($publication["prenom"]); ?>
+            <?php echo htmlentities($publication["nom"]); ?>
+        </small>
 
-    <br><br>
+        <br><br>
 
-    <?php if(
-        isset($_SESSION["user"])
-        &&
-        $publication["etudiant_id"]
-        ==
-        $_SESSION["user"]["id"]
-    ): ?>
+        <?php if (
+                isset($_SESSION["user"])
+                &&
+                $publication["etudiant_id"]
+                ==
+                $_SESSION["user"]["id"]
+            ): ?>
 
         <a href="modifier.php?id=<?php echo $publication["id"]; ?>">
             Modifier
@@ -77,15 +77,15 @@ $publications = $req->fetchAll();
             Supprimer
         </a>
 
-    <?php endif; ?>
+        <?php endif; ?>
 
-</div>
+    </div>
 
-<?php endforeach; ?>
-<a href="creer.php" class="menu">Publier</a>
-<footer>
-    <?php include "../includes/footer.php"; ?>
-</footer>
+    <?php endforeach; ?>
+    <a href="creer.php" class="menu">Publier</a>
+    <footer>
+        <?php include "../includes/footer.php"; ?>
+    </footer>
 </body>
 
 </html>
